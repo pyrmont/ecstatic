@@ -215,11 +215,11 @@ fails to parse or means something else:
   data. There are no structs.
 - **Updating persistent collections is cheap.** `assoc`, `conj`, `dissoc` and
   `disj` return a new collection that shares structure with the old one, so
-  build values with them rather than filling a table and converting it.
-  Assoc-ing `nil` removes a key. There is no persistent `update`; write
-  `(assoc m k (f (get m k)))`. `update!` and `update-in!` are for tables.
-  Mutable arrays and tables (`put!`, `array/push!`) are for accumulating
-  inside one function.
+  build values with them rather than filling a table and converting it. A
+  map cannot hold `nil` and `assoc` with a `nil` value removes the key.
+  There is no persistent `update`; write `(assoc m k (f (get m k)))`.
+  `update!` and `update-in!` are for tables. Mutable arrays and tables
+  (`put!`, `array/push!`) are for accumulating inside one function.
 - **Iterating a map**: `(each [k v] (pairs m) ...)`, or `eachk` and `eachv`.
   There is no `eachp`.
 - **Quasiquote is a backtick and unquote is `~`**, as in a PEG grammar that
