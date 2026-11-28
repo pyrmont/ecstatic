@@ -94,10 +94,16 @@
   (unless head? (buffer/push! out body))
   (net/write conn out))
 
+; A TLS handshake record begins with byte 0x16. A browser that tries HTTPS
+; first sends one, which is not an HTTP request.
+(defn- tls? [buf]
+  (and (pos? (length buf)) (= 0x16 (get buf 0))))
+
 (defn- read-head [conn]
   (def buf !"")
   (var more true)
   (while (and more
+              (not (tls? buf))
               (not (string/find "\r\n\r\n" buf))
               (< (length buf) max-head))
     (set more (truthy? (net/read conn 4096 buf read-timeout))))
@@ -133,6 +139,7 @@
   """
   Returns a function that answers a connection with the files in dir and,
   unless quiet? is true, prints the request line and status of each request.
+  A TLS handshake is not answered, and is printed as a short message.
   """
   [dir & {:keys [quiet?]}]
   (fn [conn]
@@ -140,12 +147,17 @@
       (try
         (do
           (def head (read-head conn))
-          (unless (empty? head)
-            (def status (answer conn dir head))
+          (cond
+            (empty? head) nil
+            (tls? head)
             (unless quiet?
-              (print (string/slice head 0 (or (string/find "\r\n" head) (length head)))
-                     " " status)
-              (flush))))
+              (print "TLS handshake refused (use http:// rather than https://)")
+              (flush))
+            (let [status (answer conn dir head)]
+              (unless quiet?
+                (print (string/slice head 0 (or (string/find "\r\n" head) (length head)))
+                       " " status)
+                (flush)))))
         ([e]
           (eprint "ecstatic: request failed: " e))))))
 

@@ -51,7 +51,8 @@
     (is (string/find "Location: /list/2/\r\n" moved))
     (is (string/has-prefix? "HTTP/1.1 404 " (request port "GET /nope HTTP/1.1\r\n\r\n")))
     (is (string/has-prefix? "HTTP/1.1 400 " (request port "GET /../x HTTP/1.1\r\n\r\n")))
-    (is (string/has-prefix? "HTTP/1.1 405 " (request port "POST / HTTP/1.1\r\n\r\n")))))
+    (is (string/has-prefix? "HTTP/1.1 405 " (request port "POST / HTTP/1.1\r\n\r\n")))
+    (is (= "" (request port "\x16\x03\x01\x02\x00\x01\x00\x01\xfc\x03\x03")))))
 
 (deftest start-missing-directory
   (def [ok? e] (protect (serve/start :directory (string dir "/none") :port 0)))

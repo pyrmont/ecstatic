@@ -5,6 +5,10 @@ since the most recent release are under Unreleased.
 
 ## Unreleased
 
+- `ecstatic serve` closes a connection that begins with a TLS handshake, as
+  a browser trying HTTPS sends, and prints a short message rather than the
+  handshake's bytes.
+
 ## 0.1.0 (2026-11-21)
 
 The first release of Ecstatic written in Wattle.
