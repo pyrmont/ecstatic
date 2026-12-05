@@ -51,43 +51,43 @@
     (has-value? ["" "~" "null" "Null" "NULL"] s) nil
     (has-value? ["true" "True" "TRUE"] s) true
     (has-value? ["false" "False" "FALSE"] s) false
-    (peg/match '(* (? "-") (some :d) (? (* "." (some :d))) -1) s) (scan-number s)
+    (peg/match '(seq (? "-") (some :d) (? (seq "." (some :d))) -1) s) (scan-number s)
     s))
 
 (def- rules
   `{:ws (any (set " \t"))
-    :comment (* (some (set " \t")) "#" (any 1))
-    :end (* (+ :comment :ws) -1)
-    :escape (+ (* "\\" (constant "\\"))
-               (* "\"" (constant "\""))
-               (* "/" (constant "/"))
-               (* "n" (constant "\n"))
-               (* "r" (constant "\r"))
-               (* "t" (constant "\t"))
-               (* "0" (constant "\x00"))
-               (* "x" (/ (<- (2 :h)) ~hex->byte))
-               (* "u" (/ (<- (4 :h)) ~hex->utf8)))
-    :dq (* "\"" (% (any (+ (* "\\" :escape)
-                           (<- (some (if-not (set "\"\\") 1))))))
-           "\"")
-    :sq (* "'" (% (any (+ (* "''" (constant "'"))
-                          (<- (some (if-not "'" 1))))))
-           "'")
-    :item-plain (/ (<- (some (if-not (+ (set ",]") (* :ws (+ (set ",]") -1))) 1)))
+    :comment (seq (some (set " \t")) "#" (any 1))
+    :end (seq (alt :comment :ws) -1)
+    :escape (alt (seq "\\" ($const "\\"))
+                 (seq "\"" ($const "\""))
+                 (seq "/" ($const "/"))
+                 (seq "n" ($const "\n"))
+                 (seq "r" ($const "\r"))
+                 (seq "t" ($const "\t"))
+                 (seq "0" ($const "\x00"))
+                 (seq "x" (! ($ (2 :h)) ~hex->byte))
+                 (seq "u" (! ($ (4 :h)) ~hex->utf8)))
+    :dq (seq "\"" (join! (any (alt (seq "\\" :escape)
+                                   ($ (some (if-not (set "\"\\") 1))))))
+             "\"")
+    :sq (seq "'" (join! (any (alt (seq "''" ($const "'"))
+                                  ($ (some (if-not "'" 1))))))
+             "'")
+    :item-plain (! ($ (some (if-not (alt (set ",]") (seq :ws (alt (set ",]") -1))) 1)))
                    ~resolve-plain)
-    :item (+ :dq :sq :item-plain)
-    :items (? (* :item (any (* :ws "," :ws :item)) :ws (? ",")))
-    :list (/ (group (* "[" :ws :items :ws "]")) ~(fn [xs] (vector |xs)))
-    :scalar (+ :dq :sq :list)})
+    :item (alt :dq :sq :item-plain)
+    :items (? (seq :item (any (seq :ws "," :ws :item)) :ws (? ",")))
+    :list (! (group! (seq "[" :ws :items :ws "]")) ~(fn [xs] (vector |xs)))
+    :scalar (alt :dq :sq :list)})
 
 (def- value-grammar
-  (peg/compile (assoc rules :main '(* :scalar :end))))
+  (peg/compile (assoc rules :main '(seq :scalar :end))))
 
 (def- key-grammar
   (peg/compile
-    '{:main (* (<- (some (+ :w (set "_-")))) ":"
-               (+ (* (some (set " \t")) (<- (any 1)))
-                  (* -1 (constant ""))))}))
+    '{:main (seq ($ (some (alt :w (set "_-")))) ":"
+                 (alt (seq (some (set " \t")) ($ (any 1)))
+                      (seq -1 ($const ""))))}))
 
 (defn- fail [n msg]
   (errorf "front matter line %d: %s" (inc n) msg))
@@ -128,12 +128,12 @@
   (def t (string/slice line indent))
   (or (= "-" (string/trimr t)) (string/has-prefix? "- " t) (string/has-prefix? "-\t" t)))
 
-(def- pair-peg (peg/compile '(* (some (+ :w (set "_-"))) ":" (+ (set " \t") -1))))
+(def- pair-peg (peg/compile '(seq (some (alt :w (set "_-"))) ":" (alt (set " \t") -1))))
 
 (defn- parse-item [s n]
   (cond
     (empty? (strip-comment s)) nil
-    (peg/match '(* "|" (? (set "+-")) -1) (strip-comment s))
+    (peg/match '(seq "|" (? (set "+-")) -1) (strip-comment s))
     (fail n (string "unsupported syntax: " s))
     (peg/match pair-peg s) (fail n "maps in block lists are not supported")
     (parse-value s n)))
@@ -222,7 +222,7 @@
         (def [k raw] kv)
         (def rest (string/trim raw))
         (cond
-          (peg/match '(* "|" (? (set "+-")) -1) (strip-comment rest))
+          (peg/match '(seq "|" (? (set "+-")) -1) (strip-comment rest))
           (let [chomp (string/slice (strip-comment rest) 1)
                 [v j] (parse-block lines (inc i) indent chomp)]
             (set m (assoc m (keyword k) v))
@@ -262,7 +262,7 @@
   (first (parse-map lines 0 0)))
 
 (def- opening
-  (peg/compile '(* "---" (any (set " \t")) (+ "\r\n" "\n") ($))))
+  (peg/compile '(seq "---" (any (set " \t")) (alt "\r\n" "\n") ($pos))))
 
 (defn split
   """
@@ -287,5 +287,5 @@
   "Returns true if the file at path begins with a line of `---`."
   [path]
   (def head (with [f (file/open path :rb)] (file/read f 5)))
-  (and head (not (nil? (peg/match '(* "---" (any (set " \t")) (+ "\n" "\r\n" -1))
+  (and head (not (nil? (peg/match '(seq "---" (any (set " \t")) (alt "\n" "\r\n" -1))
                                   head)))))

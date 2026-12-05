@@ -113,7 +113,7 @@
                     :begin-captures (compile-captures g (or (get desc "beginCaptures")
                                                             (get desc "captures")) repo)
                     :while while-src
-                    :while-backrefs? (truthy? (peg/match ['to ['* "\\" ['range "09"]]] while-src))
+                    :while-backrefs? (truthy? (peg/match ['to ['seq "\\" ['range "09"]]] while-src))
                     :while-captures (compile-captures g (or (get desc "whileCaptures")
                                                             (get desc "captures")) repo)
                     :patterns (ps :patterns)
@@ -128,7 +128,7 @@
                     :begin-captures (compile-captures g (or (get desc "beginCaptures")
                                                             (get desc "captures")) repo)
                     :end end
-                    :end-backrefs? (truthy? (peg/match ['to ['* "\\" ['range "09"]]] end))
+                    :end-backrefs? (truthy? (peg/match ['to ['seq "\\" ['range "09"]]] end))
                     :end-captures (compile-captures g (or (get desc "endCaptures")
                                                           (get desc "captures")) repo)
                     :end-last? (truthy? (get desc "applyEndPatternLast"))
@@ -232,13 +232,13 @@
   (when-let [[s e] (get caps n)]
     (string/slice text s e)))
 
-(def- digits ['/ ['<- ['some ['range "09"]]] scan-number])
+(def- digits ['! ['$ ['some ['range "09"]]] scan-number])
 
 (def- name-peg
   (peg/compile
-    ['any ['+ ['group ['* "${" digits ":/" ['<- ['+ "downcase" "upcase"]] "}"]]
-              ['group ['* "$" digits]]
-              ['<- 1]]]))
+    ['any ['alt ['group! ['seq "${" digits ":/" ['$ ['alt "downcase" "upcase"]] "}"]]
+                ['group! ['seq "$" digits]]
+                ['$ 1]]]))
 
 (defn- resolve-name
   "Substitutes the captures in caps of text for $n and ${n:/downcase} in name."
@@ -277,7 +277,7 @@
     (buffer/push-byte! out b))
   (string out))
 
-(def- end-peg (peg/compile ['any ['+ ['group ['* "\\" digits]] ['<- 1]]]))
+(def- end-peg (peg/compile ['any ['alt ['group! ['seq "\\" digits]] ['$ 1]]]))
 
 (defn- resolve-end
   "Substitutes the text that caps captured for the backreferences in end."

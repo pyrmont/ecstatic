@@ -92,7 +92,7 @@
 
 (def- post-name
   (peg/compile
-    '(* (<- (* (4 :d) "-" (2 :d) "-" (2 :d))) "-" (<- (some 1)) -1)))
+    '(seq ($ (seq (4 :d) "-" (2 :d) "-" (2 :d))) "-" ($ (some 1)) -1)))
 
 (defn- read-file
   "Returns the front matter and body of the file at path, or nil."

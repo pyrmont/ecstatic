@@ -59,7 +59,7 @@
         (string/replace-all "</p>" ""))))
 
 (def- link-definition
-  (peg/compile '(* (at-most 3 " ") "[" (some (if-not "]" 1)) "]:" (some 1) -1)))
+  (peg/compile '(seq (max 3 " ") "[" (some (if-not "]" 1)) "]:" (some 1) -1)))
 
 (defn excerpt-source
   """

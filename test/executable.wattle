@@ -184,7 +184,7 @@
     (defer (do (os/proc-kill proc true) (:close (proc :err)))
       (def buf !"")
       (def line (read-line (proc :out) buf))
-      (def [port] (peg/match '(* "Serving " (thru "http://127.0.0.1:") (<- :d+) "/\n") line))
+      (def [port] (peg/match '(seq "Serving " (thru "http://127.0.0.1:") ($ :d+) "/\n") line))
       (is port)
       (with [c (net/connect "127.0.0.1" port)]
         (net/write c "GET / HTTP/1.1\r\n\r\n")

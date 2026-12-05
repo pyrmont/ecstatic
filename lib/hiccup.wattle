@@ -40,11 +40,11 @@
 
 (def- tag-grammar
   (peg/compile
-    `{:part (<- (some (if-not (set ".#") 1)))
-      :main (* :part
-               (any (+ (* "." (/ :part ~(fn [c] [:class c])))
-                       (* "#" (/ :part ~(fn [i] [:id i])))))
-               -1)}))
+    `{:part ($ (some (if-not (set ".#") 1)))
+      :main (seq :part
+                 (any (alt (seq "." (! :part ~(fn [c] [:class c])))
+                           (seq "#" (! :part ~(fn [i] [:id i])))))
+                 -1)}))
 
 (defn- read-tag [tag]
   (def [name & parts] (or (peg/match tag-grammar (string tag))

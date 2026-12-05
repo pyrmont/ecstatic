@@ -6,12 +6,12 @@
      (+ (* 3600 h) (* 60 (or (first ms) 0)))))
 
 (def- offset-rule
-  `(+ (* "Z" (constant 0))
-      (/ (* (<- (set "+-")) (number (2 :d)) (? ":") (? (number (2 :d))))
-         ~offset-value)))
+  `(alt (seq "Z" ($const 0))
+        (! (seq ($ (set "+-")) ($num (2 :d)) (? ":") (? ($num (2 :d))))
+           ~offset-value)))
 
 (def- offset-grammar
-  (peg/compile `{:main (* ~offset-rule -1)}))
+  (peg/compile `{:main (seq ~offset-rule -1)}))
 
 (defn parse-offset
   """
@@ -24,18 +24,18 @@
 
 (def- date-grammar
   (peg/compile
-    `{:d2 (number (between 1 2 :d))
-      :ymd (* (constant :year) (number (4 :d)) "-"
-              (constant :month) :d2 "-"
-              (constant :day) :d2)
-      :hms (* (constant :hours) :d2 ":"
-              (constant :minutes) (number (2 :d))
-              (? (* ":" (constant :seconds) (number (2 :d))
-                    (? (* "." (some :d))))))
-      :zone (* (constant :offset) ~offset-rule)
-      :main (* :ymd
-               (? (* (+ "T" "t" (some " ")) :hms (any " ") (? :zone)))
-               (any " ") -1)}))
+    `{:d2 ($num (rep 1 2 :d))
+      :ymd (seq ($const :year) ($num (4 :d)) "-"
+                ($const :month) :d2 "-"
+                ($const :day) :d2)
+      :hms (seq ($const :hours) :d2 ":"
+                ($const :minutes) ($num (2 :d))
+                (? (seq ":" ($const :seconds) ($num (2 :d))
+                        (? (seq "." (some :d))))))
+      :zone (seq ($const :offset) ~offset-rule)
+      :main (seq :ymd
+                 (? (seq (alt "T" "t" (some " ")) :hms (any " ") (? :zone)))
+                 (any " ") -1)}))
 
 (defn parse
   """

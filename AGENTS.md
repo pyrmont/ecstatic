@@ -223,7 +223,7 @@ fails to parse or means something else:
 - **Iterating a map**: `(each [k v] (pairs m) ...)`, or `eachk` and `eachv`.
   There is no `eachp`.
 - **Quasiquote is a backtick and unquote is `~`**, as in a PEG grammar that
-  calls a function: `` `(/ (<- :d) ~f) ``. Janet's `~(...)` and `,f` are
+  calls a function: `` `(! ($ :d) ~f) ``. Janet's `~(...)` and `,f` are
   wrong here: `~` outside a quasiquote is an unquote and `,` is whitespace.
 - **Argument order differs from Janet in places**: `(string/join sep parts)`
   takes the separator first, like `string/split` and `string/find`.

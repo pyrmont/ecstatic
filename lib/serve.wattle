@@ -44,9 +44,9 @@
 
 (def- decode-peg
   (peg/compile
-    `(* (% (any (+ (/ (* "%" (<- (2 :h))) ~(fn [h] (string/from-bytes (scan-number h 16))))
-                   (<- 1))))
-        -1)))
+    `(seq (join! (any (alt (! (seq "%" ($ (2 :h))) ~(fn [h] (string/from-bytes (scan-number h 16))))
+                           ($ 1))))
+          -1)))
 
 (defn- kind [path] (os/stat path :mode))
 
