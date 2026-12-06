@@ -44,7 +44,7 @@
 
 (def- decode-peg
   (peg/compile
-    `(seq (join! (any (alt (! (seq "%" ($ (2 :h))) ~(fn [h] (string/from-bytes (scan-number h 16))))
+    `(seq (join! (any (alt (! (seq "%" ($num (2 :h) 16)) ~string/from-bytes)
                            ($ 1))))
           -1)))
 
