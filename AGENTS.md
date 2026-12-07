@@ -266,8 +266,7 @@ backticks.
 
 `wattle res/tools/version.wattle <version>` sets the version in `info.edn`
 and the man page and updates `CHANGELOG.md`. The version stays `DEVEL`
-between releases; `RELEASING.md` describes a release, which `fledge
-<version>` runs.
+between releases; `RELEASING.md` describes a release.
 
 ## Testing
 

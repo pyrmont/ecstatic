@@ -1,9 +1,7 @@
 # Releasing Ecstatic
 
 Ecstatic releases are prepared locally, built by GitHub Actions and then
-published from the draft GitHub release created by the release workflow. `fledge
-<version>` runs these steps in order, checking each one, and can be run again
-to continue after a failure.
+published from the draft GitHub release created by the release workflow.
 
 The commands below use `0.2.0` as an example Ecstatic version. Substitute the
 version required for the release being prepared.
