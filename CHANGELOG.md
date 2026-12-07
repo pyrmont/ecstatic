@@ -3,6 +3,8 @@
 Each release lists what changed since the release before it. The changes made
 since the most recent release are under Unreleased.
 
+## Unreleased
+
 ## 0.1.1 (2026-12-07)
 
 - `ecstatic serve` closes a connection that begins with a TLS handshake, as
